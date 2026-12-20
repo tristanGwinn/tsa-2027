@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://8fexx7e7oisl"]
+
+[ext_resource type="PackedScene" uid="uid://khq6xp01x75s" path="res://player.tscn" id="2_0xm2m"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_rmx7e"]
+
+[node name="main" type="Node2D" unique_id=1605118867]
+metadata/_edit_horizontal_guides_ = [-398.0]
+
+[node name="Background" type="MeshInstance2D" parent="." unique_id=1702934927]
+modulate = Color(0.39126042, 0.21476707, 0.18352968, 1)
+position = Vector2(560.00006, 305)
+scale = Vector2(1756, 1064)
+mesh = SubResource("QuadMesh_rmx7e")
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." unique_id=691149826 instance=ExtResource("2_0xm2m")]
+position = Vector2(468, 321)
+move_speed = 130.0
