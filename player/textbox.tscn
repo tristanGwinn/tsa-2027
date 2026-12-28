@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c35eu5m7xfkff"]
 
-[ext_resource type="Script" uid="uid://dis0rap4neca2" path="res://scripts/textbox.gd" id="1_vng66"]
+[ext_resource type="Script" uid="uid://dis0rap4neca2" path="res://player/textbox.gd" id="1_vng66"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_of7f0"]
 bg_color = Color(0, 0, 0, 1)
@@ -18,6 +18,14 @@ font_size = 40
 
 [sub_resource type="LabelSettings" id="LabelSettings_7rfqe"]
 font_size = 40
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rmx7e"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
 
 [node name="Textbox" type="CanvasLayer" unique_id=1385066653]
 script = ExtResource("1_vng66")
@@ -79,3 +87,43 @@ size_flags_vertical = 8
 theme_override_font_sizes/font_size = 40
 text = "v"
 label_settings = SubResource("LabelSettings_7rfqe")
+
+[node name="OptionContainer" type="MarginContainer" parent="." unique_id=683796679]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -530.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_right = 384
+theme_override_constants/margin_bottom = 234
+
+[node name="PanelContainer" type="PanelContainer" parent="OptionContainer" unique_id=536142747]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_rmx7e")
+
+[node name="MarginContainer" type="MarginContainer" parent="OptionContainer/PanelContainer" unique_id=289688937]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="OptionList" type="VBoxContainer" parent="OptionContainer/PanelContainer/MarginContainer" unique_id=1375730799]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Button" type="Button" parent="OptionContainer/PanelContainer/MarginContainer/OptionList" unique_id=1492129571]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 25
+text = "> Hello! That was an interesting fact."
+flat = true
+alignment = 0

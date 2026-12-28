@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="NPCData" format=3 uid="uid://dh17ucs81umbm"]
+
+[ext_resource type="Script" uid="uid://ci1wcswd6carl" path="res://resources/npc_data.gd" id="1_u5isp"]
+[ext_resource type="Texture2D" uid="uid://xwm2rtoirsg4" path="res://icon.svg" id="2_lrapq"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_lrapq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_lrapq")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("1_u5isp")
+id = "testing_npc"
+display_name = "Test NPC"
+sprite_frames = SubResource("SpriteFrames_lrapq")
+json_dialogue = "[
+  {
+    \"tree\": [
+      {
+        \"id\": \"start\",
+        \"text\": \"Hey! I am an NPC. NPC stands for non-player character.\"
+      },
+      {
+        \"text\": \"What's up?\"
+      },
+      {
+        \"options\": [
+          {
+            \"text\": \"Hello! That was an interesting fact.\",
+            \"jump_to\": \"null\"
+          },
+          {
+            \"text\": \"Goodbye.\",
+            \"jump_to\": \"end\"
+          }
+        ]
+      },
+      {
+        \"text\": \"Thank you! Have fun on your adventures!\"
+      },
+      {
+        \"id\": \"end\",
+        \"text\": \"Oh okay ... Goodbye.\",
+        \"jump_to\": null
+      }
+    ]
+  },
+  {
+    \"tree\": [
+      {
+        \"id\": \"start\",
+        \"text\": \"This is dialogue tree numero dos!\",
+        \"jump_to\": null
+      }
+    ]
+  }
+]"
+metadata/_custom_type_script = "uid://ci1wcswd6carl"

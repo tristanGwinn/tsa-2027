@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://khq6xp01x75s"]
+
+[ext_resource type="Texture2D" uid="uid://xwm2rtoirsg4" path="res://icon.svg" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://pnij0k4t24xa" path="res://player/player.gd" id="1_onrkg"]
+[ext_resource type="PackedScene" uid="uid://c35eu5m7xfkff" path="res://player/textbox.tscn" id="3_g1dw6"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rmx7e"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4flbx")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
+size = Vector2(128, 128)
+
+[node name="Player" type="CharacterBody2D" unique_id=691149826]
+script = ExtResource("1_onrkg")
+move_speed = 115.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1799661835]
+sprite_frames = SubResource("SpriteFrames_rmx7e")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=186049983]
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="Textbox" parent="." unique_id=1385066653 instance=ExtResource("3_g1dw6")]

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "start",
+    "text": "Hey! I am an NPC. NPC stands for non-player character."
+  },
+  {
+    "text": "What's up?"
+  },
+  {
+    "options": [
+      {
+        "text": "Hello! That was an interesting fact.",
+        "jump_to": "null"
+      },
+      {
+        "text": "Goodbye.",
+        "jump_to": "end"
+      }
+    ]
+  },
+  {
+    "text": "Thank you! Have fun on your adventures!"
+  },
+  {
+    "id": "end",
+    "text": "Oh okay ... Goodbye.",
+    "jump_to": null
+  }
+]

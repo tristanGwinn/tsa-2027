@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://g8kc7w7tnu2q"]
+
+[ext_resource type="Script" uid="uid://dxpk1pyl066nx" path="res://npcs/npc.gd" id="1_h83up"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_of7f0"]
+size = Vector2(128, 128)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7rfqe"]
+radius = 128.78665
+
+[node name="NPC" type="CharacterBody2D" unique_id=1875589493]
+script = ExtResource("1_h83up")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=485763756]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=501465561]
+shape = SubResource("RectangleShape2D_of7f0")
+
+[node name="InteractionZone" type="Area2D" parent="." unique_id=1953145332]
+
+[node name="InteractionShape" type="CollisionShape2D" parent="InteractionZone" unique_id=1034492299]
+shape = SubResource("CircleShape2D_7rfqe")
+
+[node name="Prompt" type="Label" parent="." unique_id=201132357]
+offset_left = -5.0
+offset_top = -107.0
+offset_right = 6.0
+offset_bottom = -65.0
+theme_override_font_sizes/font_size = 30
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://8fexx7e7oisl"]
+
+[ext_resource type="Script" uid="uid://dexlyoi7nns6x" path="res://enviorments/test_scene/test_scene.gd" id="1_583wp"]
+[ext_resource type="PackedScene" uid="uid://khq6xp01x75s" path="res://player/player.tscn" id="2_ueo7a"]
+[ext_resource type="PackedScene" uid="uid://g8kc7w7tnu2q" path="res://npcs/npc.tscn" id="3_gt8we"]
+[ext_resource type="Resource" uid="uid://dh17ucs81umbm" path="res://data/characters/test_npc.tres" id="4_xncwa"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_rmx7e"]
+
+[node name="main" type="Node2D" unique_id=1605118867]
+script = ExtResource("1_583wp")
+metadata/_edit_horizontal_guides_ = [-398.0]
+
+[node name="Background" type="MeshInstance2D" parent="." unique_id=1702934927]
+modulate = Color(0.39126042, 0.21476707, 0.18352968, 1)
+position = Vector2(560.00006, 305)
+scale = Vector2(1756, 1064)
+mesh = SubResource("QuadMesh_rmx7e")
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." unique_id=691149826 groups=["player"] instance=ExtResource("2_ueo7a")]
+position = Vector2(239, 232)
+
+[node name="NPC" parent="." unique_id=1875589493 groups=["npcs"] instance=ExtResource("3_gt8we")]
+position = Vector2(812, 250)
+npc_data = ExtResource("4_xncwa")
