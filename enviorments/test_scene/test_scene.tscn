@@ -21,7 +21,6 @@ metadata/_edit_lock_ = true
 
 [node name="Player" parent="." unique_id=691149826 groups=["player"] instance=ExtResource("2_ueo7a")]
 position = Vector2(239, 232)
-move_speed = 130.0
 
 [node name="Test NPC" parent="." unique_id=1875589493 groups=["npcs"] instance=ExtResource("3_gt8we")]
 position = Vector2(812, 250)

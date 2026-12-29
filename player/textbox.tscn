@@ -76,7 +76,7 @@ clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-text = "I am a text box... The quick brown fox jumped over the laxy dog!!"
+text = "I am a text box ... The quick brown fox jumped over the laxy dog!!"
 label_settings = SubResource("LabelSettings_rmx7e")
 autowrap_mode = 2
 
@@ -124,6 +124,6 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 25
-text = "> Hello! That was an interesting fact."
+text = "> I am a dialogue option!"
 flat = true
 alignment = 0
