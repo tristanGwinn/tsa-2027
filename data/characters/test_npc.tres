@@ -16,49 +16,7 @@ animations = [{
 
 [resource]
 script = ExtResource("1_u5isp")
-id = "testing_npc"
+id = "test_npc"
 display_name = "Test NPC"
 sprite_frames = SubResource("SpriteFrames_lrapq")
-json_dialogue = "[
-  {
-    \"tree\": [
-      {
-        \"id\": \"start\",
-        \"text\": \"Hey! I am an NPC. NPC stands for non-player character.\"
-      },
-      {
-        \"text\": \"What's up?\"
-      },
-      {
-        \"options\": [
-          {
-            \"text\": \"Hello! That was an interesting fact.\",
-            \"jump_to\": \"null\"
-          },
-          {
-            \"text\": \"Goodbye.\",
-            \"jump_to\": \"end\"
-          }
-        ]
-      },
-      {
-        \"text\": \"Thank you! Have fun on your adventures!\"
-      },
-      {
-        \"id\": \"end\",
-        \"text\": \"Oh okay ... Goodbye.\",
-        \"jump_to\": null
-      }
-    ]
-  },
-  {
-    \"tree\": [
-      {
-        \"id\": \"start\",
-        \"text\": \"This is dialogue tree numero dos!\",
-        \"jump_to\": null
-      }
-    ]
-  }
-]"
 metadata/_custom_type_script = "uid://ci1wcswd6carl"

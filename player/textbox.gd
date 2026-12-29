@@ -19,6 +19,8 @@ enum State {
 	FINISHED
 }
 
+var interaction_sender: Node = null
+
 var dialogue_tree = []
 var current_index: int = 0
 var id_index_dict: Dictionary = {}
@@ -30,31 +32,36 @@ var current_state = State.READY
 
 var tween: Tween = null
 
-# Called when the node enters the scene tree for the first time.
+## Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	hide_textbox()
 	_clear_options()
 
 func _process(delta):
 	match current_state:
+		# Case 1: display text if text_queue is not empty
 		State.READY:
 			if(!text_queue.is_empty()):
-				display_text()
+				_display_text()
+		# Case 2: Skip the typewriter effect and display all contents if the user interacts
 		State.READING:
-			if(Input.is_action_just_pressed("ui_accept") && tween != null):
+			if(tween != null && Input.is_action_just_pressed("interact")):
 				tween.stop()
 				contents.visible_ratio = 1.0
 				_end_text_read()
+		# Case 3: Wait for a user interaction, and finish interaction if waiting on player to exit
 		State.FINISHED:
-			if(Input.is_action_just_pressed("ui_accept")):
+			if(Input.is_action_just_pressed("interact")):
 				_change_state(State.READY)
-				if (waiting_for_exit):
+				if waiting_for_exit && text_queue.is_empty():
 					_clear_options()
 					hide_textbox()
+					text_queue.clear()
 					interaction_completed.emit()
 					waiting_for_exit = false
 
-func queue_text(next_text):
+## Add text to the display queue
+func queue_text(next_text: String):
 	text_queue.push_back(next_text)
 
 func hide_textbox():
@@ -67,7 +74,8 @@ func show_textbox():
 	start_symbol.text = ">"
 	textbox_container.show()
 
-func display_text():
+## Read out the next string in the text display queue
+func _display_text():
 	var next_text = text_queue.pop_front()
 	contents.text = next_text
 	_change_state(State.READING)
@@ -78,13 +86,16 @@ func display_text():
 	tween.tween_property(contents, "visible_characters", len(next_text), len(next_text) * CHAR_READ_RATE).from(0)
 	tween.connect("finished", _on_tween_finished)
 
+## Executes once the text has been read out, and executes end logic
 func _on_tween_finished():
 	_end_text_read()
 
+## Display end symbol, and update the state
 func _end_text_read():
 	end_symbol.text = "v"
 	_change_state(State.FINISHED)
 
+## Adjust the textbox's state to match the input
 func _change_state(next_state):
 	print("Changing texbox state to: ", str(next_state))
 	
@@ -93,7 +104,8 @@ func _change_state(next_state):
 
 	current_state = next_state
 
-func start_dialogue(json_data: String, tree_index = null):
+## Process incoming dialogue data and begin the appropriate dialogue interaction
+func start_dialogue(sender: Node, json_data: String, tree_index = null):
 	var json = JSON.new()
 	if json.parse(json_data) == OK:
 		if json.data is Array:
@@ -106,17 +118,30 @@ func start_dialogue(json_data: String, tree_index = null):
 			print("Reading a dialogue tree that is ", dialogue_tree.size(), " steps:\n", dialogue_tree)
 
 			current_index = 0
+			interaction_sender = sender
 			show_textbox()
 			_process_dialogue()
 		else:
 			print("Error: JSON root must be an Array []")
+			interaction_completed.emit()
 	else:
 		print("JSON Parse Error")
+		interaction_completed.emit()
 
+## Clear interaction specific data and begin waiting on the user to exit
 func _end_dialogue():
 	id_index_dict.clear()
+	interaction_sender = null
 	waiting_for_exit = true
 
+## Process the current step in the dialogue tree.
+## The process "order of operations" is as follows:[br]
+## 1. Check if the current state is in the tree's bounds[br]
+## 2. Log the step's ID if it has not been logged previously[br]
+## 3. Check for and respond to a jump instruction[br]
+## 4. Check for and execute callback logic[br]
+## 5. Read out any contained text or display options, if any[br]
+## 6. If no action must be taken, advance the current tree index. 
 func _process_dialogue():
 	if current_index >= dialogue_tree.size():
 		_end_dialogue()
@@ -133,8 +158,6 @@ func _process_dialogue():
 			id_index_dict[id] = current_index
 			print("ID has been logged: ", id)
 
-	# The dialogue "order of operations" is as follows
-	# "jump_to" -> "callback" -> "text" -> "options" 
 
 	# Check for "jump_to"
 	if step.has("jump_to") && !step.has("text") && !step.has("options"):
@@ -147,7 +170,11 @@ func _process_dialogue():
 			_jump_to_id(jump)
 			return
 
-	# TODO: add support for dialogue callbacks cause i lowk forgot to
+	if (step.has("callback") && step["callback"] != ""):
+		if interaction_sender && interaction_sender.has_method(step["callback"]):
+			interaction_sender.call(step["callback"])
+		else:
+			print("ERROR: dialogue callback '", step["callback"], "' not found in sender '%s'" % interaction_sender.name)
 
 	# Check for text 
 	if step.has("text") && !step.has("options"):
@@ -172,7 +199,7 @@ func _process_dialogue():
 		current_index += 1
 		_process_dialogue()
 
-# Change the current tree index to match a specified id process will be the one with this ID.
+## Change the current tree index to match a specified id process will be the one with this ID.
 func _jump_to_id(target_id: String):
 	print("Jumping to ID: ", target_id)
 	# First, check the dictionary
@@ -189,7 +216,7 @@ func _jump_to_id(target_id: String):
 	print("Error: Jump ID not found: " + target_id)
 	_end_dialogue()
 
-# Loop over all the options in the step, and create a button for each option
+## Loop over all the options in the step, and create a button for each option
 func _display_options(step):
 	print("Displaying options...")
 	_clear_options()
@@ -200,23 +227,31 @@ func _display_options(step):
 		var txt = opt.get("text", "Option")
 		var jump = opt.get("jump_to", "")
 		_create_option_button(txt, jump)
-	option_contents.get_child(0).queue_free()# take out the trash
 
-# Remove excess option buttons, and hide the options container
+## Remove all option buttons and hide the container
 func _clear_options():
-	for i in range(option_contents.get_child_count() - 1, 0, -1):
-		option_contents.get_child(i).queue_free()
+	for child in option_contents.get_children():
+		child.queue_free()
 	options_container.visible = false
 
-# This function creates new option buttons based on the original
+## This function creates new option button
 func _create_option_button(text: String, jump_val):
-	var btn = option_contents.get_child(0).duplicate()
+	var btn = Button.new()
+
+	# This is a placeholder visual element
+	# that will be changed later in development
+	btn.flat = true
+	btn.alignment = 0	# 0 = Left
+	btn.add_theme_color_override("font_color", Color.WHITE)
+	btn.add_theme_font_size_override("font_size", 25)
+
 	btn.text = "> " + text
 	option_contents.add_child(btn)
+
 	# Pass next_jump_val directly (can be String or null)
 	btn.pressed.connect(_on_option_clicked.bind(jump_val))
 
-# When an option is clicked, respond to its jump value
+## When an option is clicked, respond to its jump value
 func _on_option_clicked(jump_val):
 	_clear_options()
 	if jump_val == null:
