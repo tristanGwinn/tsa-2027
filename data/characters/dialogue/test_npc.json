@@ -1,53 +1,52 @@
 [
-  {
-	"tree": [
-	  {
-		"id": "start",
-		"text": "Hey! I am an NPC. NPC stands for non-player character.",
-		"callback": "switch_dialogue"
-	  },
-	  {
-		"text": "What's up?"
-	  },
-	  {
-		"options": [
-		  {
-			"text": "Can we start over?",
-			"jump_to": "start"
-		  },
-		  {
-			"text": "Hello! That was an interesting fact.",
-			"jump_to": ""
-		  },
-		  {
-			"text": "Goodbye.",
-			"jump_to": "end"
-		  }
+	{
+		"tree": [
+			{
+				"id": "start",
+				"text": "Hey! I am an NPC. NPC stands for non-player character.",
+				"callback": "switch_dialogue"
+			},
+			{
+				"text": "What's up?"
+			},
+			{
+				"options": [
+					{
+						"text": "Can we start over?",
+						"jump_to": "start"
+					},
+					{
+						"text": "Hello! That was an interesting fact."
+					},
+					{
+						"text": "Goodbye.",
+						"jump_to": "end"
+					}
+				]
+			},
+			{
+				"text": "Thank you! Have fun on your adventures!",
+				"jump_to": null
+			},
+			{
+				"id": "end",
+				"text": "Oh okay ... Goodbye.",
+				"jump_to": null
+			}
 		]
-	  },
-	  {
-		"text": "Thank you! Have fun on your adventures!",
-		"jump_to": null
-	  },
-	  {
-		"id": "end",
-		"text": "Oh okay ... Goodbye.",
-		"jump_to": null
-	  }
-	]
-  },
-  {
-	"tree": [
-	  {
-		"id": "start",
-		"text": "This is dialogue tree numero dos!"
-	  },
-	  {
-		"id": "end",
-		"text": "Next time we talk, I'll say something different.",
-		"callback": "switch_dialogue",
-		"jump_to": null
-	  }
-	]
-  }
+	},
+	{
+		"tree": [
+			{
+				"id": "start",
+				"text": "This is dialogue tree numero dos!"
+			},
+			{
+				"id": "end",
+				"text": "Next time we talk, I'll say something different.",
+				"callback": "switch_dialogue",
+				"jump_to": null
+			}
+		]
+	}
 ]

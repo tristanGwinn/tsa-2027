@@ -27,7 +27,10 @@ var id_index_dict: Dictionary = {}
 
 var text_queue: Array[String]
 
+var final_text: String = ""
 var waiting_for_exit: bool = false
+var trigger_closeout: bool = false
+
 var current_state = State.READY
 
 var tween: Tween = null
@@ -41,6 +44,8 @@ func _process(delta):
 	match current_state:
 		# Case 1: display text if text_queue is not empty
 		State.READY:
+			if trigger_closeout:
+				dialogue_closeout()
 			if(!text_queue.is_empty()):
 				_display_text()
 		# Case 2: Skip the typewriter effect and display all contents if the user interacts
@@ -54,15 +59,22 @@ func _process(delta):
 			if(Input.is_action_just_pressed("interact")):
 				_change_state(State.READY)
 				if waiting_for_exit && text_queue.is_empty():
-					_clear_options()
-					hide_textbox()
-					text_queue.clear()
-					interaction_completed.emit()
-					waiting_for_exit = false
+					trigger_closeout = true
 
 ## Add text to the display queue
 func queue_text(next_text: String):
 	text_queue.push_back(next_text)
+
+## Performs all closeout logic (clear text, hide textbox, etc...)
+func dialogue_closeout():
+	_clear_options()
+	hide_textbox()
+	text_queue.clear()
+	interaction_completed.emit()
+	final_text = ""
+	waiting_for_exit = false
+	trigger_closeout = false
+
 
 func hide_textbox():
 	start_symbol.text = ""
@@ -85,6 +97,10 @@ func _display_text():
 	tween = get_tree().create_tween()
 	tween.tween_property(contents, "visible_characters", len(next_text), len(next_text) * CHAR_READ_RATE).from(0)
 	tween.connect("finished", _on_tween_finished)
+	if final_text == next_text:
+		trigger_closeout = true
+		print("Closing dialogue upon READY...")
+
 
 ## Executes once the text has been read out, and executes end logic
 func _on_tween_finished():
@@ -130,18 +146,25 @@ func start_dialogue(sender: Node, json_data: String, tree_index = null):
 
 ## Clear interaction specific data and begin waiting on the user to exit
 func _end_dialogue():
+	print("Dialogue is set to end.")
 	id_index_dict.clear()
 	interaction_sender = null
 	waiting_for_exit = true
+	if !text_queue.is_empty():
+		final_text = text_queue.back()
+		print("Text '%s' will trigger a close on READY" % final_text)
+	else:
+		trigger_closeout = true
+		print("Closing dialogue upon READY...")
 
 ## Process the current step in the dialogue tree.
 ## The process "order of operations" is as follows:[br]
 ## 1. Check if the current state is in the tree's bounds[br]
 ## 2. Log the step's ID if it has not been logged previously[br]
-## 3. Check for and respond to a jump instruction[br]
-## 4. Check for and execute callback logic[br]
-## 5. Read out any contained text or display options, if any[br]
-## 6. If no action must be taken, advance the current tree index. 
+## 3. Check for and execute callback logic[br]
+## 4. Read out any text or display options[br]
+## 6. Check for and respond to jump instruction.[br]
+## 7. Iterate process
 func _process_dialogue():
 	if current_index >= dialogue_tree.size():
 		_end_dialogue()
@@ -158,18 +181,6 @@ func _process_dialogue():
 			id_index_dict[id] = current_index
 			print("ID has been logged: ", id)
 
-
-	# Check for "jump_to"
-	if step.has("jump_to") && !step.has("text") && !step.has("options"):
-		# Store the value of "jump_to"
-		var jump = step["jump_to"]
-		if jump == null:
-			_end_dialogue()
-			return
-		elif jump is String && jump != "":
-			_jump_to_id(jump)
-			return
-
 	if (step.has("callback") && step["callback"] != ""):
 		if interaction_sender && interaction_sender.has_method(step["callback"]):
 			interaction_sender.call(step["callback"])
@@ -180,9 +191,6 @@ func _process_dialogue():
 	if step.has("text") && !step.has("options"):
 		print("Queuing text...")
 		queue_text(step["text"])
-		current_index += 1
-		_process_dialogue()
-		return
 	# If no text, check for options
 	elif step.has("options"):
 		if (text_queue.is_empty() && current_state == State.READY):
@@ -193,11 +201,21 @@ func _process_dialogue():
 			await textbox_is_free
 			_display_options(step)
 			return
-	# If neither, advance the index and repeat
+
+	# Check for "jump_to"
+	if step.has("jump_to"):
+		# Store the value of "jump_to"
+		var jump = step["jump_to"]
+		if jump == null:
+			_end_dialogue()
+			return
+		elif jump is String && jump != "":
+			_jump_to_id(jump)
+			return
 	else:
-		print("Increased index.")
 		current_index += 1
 		_process_dialogue()
+
 
 ## Change the current tree index to match a specified id process will be the one with this ID.
 func _jump_to_id(target_id: String):
